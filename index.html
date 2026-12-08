@@ -2,42 +2,67 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="/personalpic.jpg" type="image/jpeg" />
-    <link rel="manifest" href="/manifest.json" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#6C63FF" />
+
+    <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="preload" as="image" href="/personalpic.jpg" fetchpriority="high" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Rye Portfolio" />
-    <link rel="apple-touch-icon" href="/personalpic.jpg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="apple-mobile-web-app-title" content="杨渊博" />
+
+    <!-- 首屏前设定主题，避免深浅色闪烁；与 src/context/ThemeContext.jsx 的取值规则保持一致 -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('theme')
+          var theme =
+            saved === 'light' || saved === 'dark'
+              ? saved
+              : window.matchMedia('(prefers-color-scheme: light)').matches
+                ? 'light'
+                : 'dark'
+          document.documentElement.classList.add(theme)
+        } catch (error) {
+          document.documentElement.classList.add('dark')
+        }
+      })()
+    </script>
 
     <!-- SEO 基础 -->
-    <title>杨渊博 - 全栈开发者 | 个人作品集</title>
-    <meta name="description" content="杨渊博的个人作品集网站。前端与数据可视化方向，擅长 React、Python、数据驱动的交互界面。查看项目与联系方式。" />
-    <meta name="keywords" content="杨渊博, 前端开发, 全栈开发, React, Python, 数据可视化, 个人作品集, Web 开发者" />
+    <title>杨渊博｜信息技术教师 · 教学工具开发</title>
+    <meta name="description" content="杨渊博的个人主页。陕西师范大学 2027 届计算机科学与技术（公费师范），求职信息技术教师。记录教学实践、Python 数据处理与 React 教学工具开发。" />
+    <meta name="keywords" content="杨渊博, 信息技术教师, 陕西师范大学, 公费师范生, 教学工具, Python, React, 个人作品集" />
     <meta name="author" content="杨渊博" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://youngyang1113.github.io/my-portfolio/" />
 
     <!-- Open Graph (社交分享) -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="杨渊博 - 全栈开发者 | 个人作品集" />
-    <meta property="og:description" content="前端与数据可视化方向，擅长 React、Python、数据驱动的交互界面。" />
+    <meta property="og:title" content="杨渊博｜信息技术教师 · 教学工具开发" />
+    <meta property="og:description" content="2027 届公费师范生。记录教学实践、Python 数据处理与 React 教学工具开发。" />
     <meta property="og:image" content="https://youngyang1113.github.io/my-portfolio/personalpic.jpg" />
     <meta property="og:url" content="https://youngyang1113.github.io/my-portfolio/" />
     <meta property="og:locale" content="zh_CN" />
-    <meta property="og:site_name" content="杨渊博的个人作品集" />
+    <meta property="og:site_name" content="杨渊博的个人主页" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="杨渊博 - 全栈开发者 | 个人作品集" />
-    <meta name="twitter:description" content="前端与数据可视化方向，擅长 React、Python、数据驱动的交互界面。" />
+    <meta name="twitter:title" content="杨渊博｜信息技术教师 · 教学工具开发" />
+    <meta name="twitter:description" content="2027 届公费师范生。记录教学实践、Python 数据处理与 React 教学工具开发。" />
     <meta name="twitter:image" content="https://youngyang1113.github.io/my-portfolio/personalpic.jpg" />
-
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <div style="max-width: 40rem; margin: 6rem auto; padding: 0 1.5rem; font-family: system-ui, sans-serif; line-height: 1.8;">
+        <h1>杨渊博｜信息技术教师</h1>
+        <p>这个页面需要开启 JavaScript 才能浏览。也可以通过邮件联系我：<a href="mailto:yyb1113@outlook.com">yyb1113@outlook.com</a></p>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

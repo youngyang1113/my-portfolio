@@ -17,8 +17,8 @@ export default function Contact() {
   const mutedText = theme === 'dark' ? 'text-gray-400' : 'text-gray-500'
 
   const channels = [
-    { icon: FaEnvelope, label: 'Email', value: 'youngyb0109@gmail.com', href: 'mailto:youngyb0109@gmail.com' },
-    { icon: FaGithub, label: 'GitHub', value: 'Rye', href: 'https://github.com/youngyang1113' },
+    { icon: FaEnvelope, label: 'Email', value: 'yyb1113@outlook.com', href: 'mailto:yyb1113@outlook.com' },
+    { icon: FaGithub, label: 'GitHub', value: 'youngyang1113', href: 'https://github.com/youngyang1113' },
     { icon: FaWeixin, label: '微信', value: 'yb1113y', onClick: () => setShowWechat((prev) => !prev) },
   ]
 
@@ -38,27 +38,31 @@ export default function Contact() {
             {channels.map((c) => {
               const Icon = c.icon
               return c.href ? (
-                <a key={c.label} href={c.href} target={c.href.startsWith('http') ? '_blank' : undefined}
+                <motion.a key={c.label} href={c.href} target={c.href.startsWith('http') ? '_blank' : undefined}
                   rel={c.href.startsWith('http') ? 'noopener noreferrer' : undefined}
                   aria-label={`${c.label}: ${c.value}`}
-                  className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors ${
-                    theme === 'dark' ? 'border-white/10 bg-white/[0.04] text-gray-300 hover:border-sky-500/40 hover:text-white'
-                    : 'border-gray-200 bg-white text-gray-600 hover:border-sky-500/40 hover:text-sky-600 shadow-sm'
-                  }`}>
-                  <Icon className="text-sky-400/90" aria-hidden />
+                  className={`inline-flex items-center gap-2 rounded-full border px-5 py-3 text-sm font-medium transition-all duration-200 ${
+                    theme === 'dark' ? 'border-white/10 bg-white/[0.04] text-gray-300 hover:border-sky-500/40 hover:text-white hover:shadow-lg hover:shadow-sky-500/10'
+                    : 'border-gray-200 bg-white text-gray-600 hover:border-sky-500/40 hover:text-sky-600 hover:shadow-lg hover:shadow-sky-500/10 shadow-sm'
+                  }`}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}>
+                  <Icon className="text-sky-400/90" size={18} aria-hidden />
                   <span className={theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}>{c.label}</span>
                   <span className={`font-medium ${theme === 'dark' ? 'text-white/90' : 'text-gray-800'}`}>{c.value}</span>
-                </a>
+                </motion.a>
               ) : (
-                <button key={c.label} type="button" onClick={c.onClick} aria-label={`${c.label}: ${c.value}`}
-                  className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors ${
-                    theme === 'dark' ? 'border-white/10 bg-white/[0.04] text-gray-300 hover:border-sky-500/40 hover:text-white'
-                    : 'border-gray-200 bg-white text-gray-600 hover:border-sky-500/40 hover:text-sky-600 shadow-sm'
-                  }`}>
-                  <Icon className="text-sky-400/90" aria-hidden />
+                <motion.button key={c.label} type="button" onClick={c.onClick} aria-label={`${c.label}: ${c.value}`}
+                  className={`inline-flex items-center gap-2 rounded-full border px-5 py-3 text-sm font-medium transition-all duration-200 ${
+                    theme === 'dark' ? 'border-white/10 bg-white/[0.04] text-gray-300 hover:border-sky-500/40 hover:text-white hover:shadow-lg hover:shadow-sky-500/10'
+                    : 'border-gray-200 bg-white text-gray-600 hover:border-sky-500/40 hover:text-sky-600 hover:shadow-lg hover:shadow-sky-500/10 shadow-sm'
+                  }`}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}>
+                  <Icon className="text-sky-400/90" size={18} aria-hidden />
                   <span className={theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}>{c.label}</span>
                   <span className={`font-medium ${theme === 'dark' ? 'text-white/90' : 'text-gray-800'}`}>{c.value}</span>
-                </button>
+                </motion.button>
               )
             })}
           </div>

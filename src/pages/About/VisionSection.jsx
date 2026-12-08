@@ -3,9 +3,6 @@ import { easeOut, visionItems } from './data'
 import Section from './Section'
 import { useI18n } from '../../i18n/I18nContext'
 import { useTheme } from '../../context/ThemeContext'
-import { Link } from 'react-router-dom'
-import { FaGithub, FaEnvelope } from 'react-icons/fa'
-import { FiMessageSquare } from 'react-icons/fi'
 
 export default function VisionSection() {
   const { t, lang } = useI18n()
@@ -44,59 +41,6 @@ export default function VisionSection() {
                 </li>
               ))}
             </ul>
-          </div>
-        </motion.div>
-
-        {/* CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.55, ease: easeOut }}
-          className={`rounded-2xl border p-8 text-center md:p-10 ${
-            theme === 'dark'
-              ? 'border-white/[0.06] bg-white/[0.02]'
-              : 'border-gray-200 bg-white shadow-sm'
-          }`}
-        >
-          <h3 className={`text-xl font-semibold md:text-2xl ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-            {t.about.ctaTitle}
-          </h3>
-          <p className={`mt-3 text-sm leading-relaxed md:text-base ${theme === 'dark' ? 'text-zinc-400' : 'text-gray-500'}`}>
-            {t.about.ctaSubtitle}
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <a
-              href="mailto:youngyb0109@gmail.com"
-              className={`inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium transition-all hover:scale-105 ${
-                theme === 'dark'
-                  ? 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10 hover:text-white'
-                  : 'border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100 hover:text-gray-900'
-              }`}
-            >
-              <FaEnvelope size={14} aria-hidden />
-              {t.about.ctaEmail}
-            </a>
-            <Link
-              to="/contact"
-              className={`inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium transition-all hover:scale-105 ${
-                theme === 'dark'
-                  ? 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10 hover:text-white'
-                  : 'border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100 hover:text-gray-900'
-              }`}
-            >
-              <FiMessageSquare size={14} aria-hidden />
-              {t.about.ctaGuestbook}
-            </Link>
-            <a
-              href="https://github.com/youngyang1113"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-primary to-secondary px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/25 transition-all hover:scale-105 hover:shadow-primary/40"
-            >
-              <FaGithub size={14} aria-hidden />
-              {t.about.ctaGithub}
-            </a>
           </div>
         </motion.div>
       </div>

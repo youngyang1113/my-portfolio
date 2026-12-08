@@ -5,9 +5,9 @@ import { getGuestbookApiUrl, isGuestbookApiAvailable } from '../config/guestbook
 import { useI18n } from '../i18n/I18nContext'
 import { useTheme } from '../context/ThemeContext'
 
-function formatTime(iso) {
+function formatTime(iso, lang) {
   try {
-    return new Date(iso).toLocaleString('zh-CN', { dateStyle: 'medium', timeStyle: 'short' })
+    return new Date(iso).toLocaleString(lang === 'en' ? 'en-US' : 'zh-CN', { dateStyle: 'medium', timeStyle: 'short' })
   } catch {
     return iso
   }
@@ -16,12 +16,14 @@ function formatTime(iso) {
 export default function GuestbookComments({ className = '' }) {
   const apiReady = isGuestbookApiAvailable()
   const [comments, setComments] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(apiReady)
+  const [loadFailed, setLoadFailed] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [name, setName] = useState('')
+  const [website, setWebsite] = useState('')
   const [message, setMessage] = useState('')
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const { theme } = useTheme()
 
   const mutedText = theme === 'dark' ? 'text-gray-400' : 'text-gray-500'
@@ -30,15 +32,16 @@ export default function GuestbookComments({ className = '' }) {
     : 'border-gray-200 bg-white text-gray-900 placeholder:text-gray-400 focus:border-sky-500/50 focus:ring-sky-500/20 group-hover:border-gray-300'
 
   const loadComments = useCallback(async () => {
-    if (!apiReady) { setLoading(false); return }
+    if (!apiReady) { setLoading(false); setLoadFailed(true); return }
     setError('')
+    setLoadFailed(false)
     try {
       const res = await fetch(getGuestbookApiUrl())
       if (!res.ok) throw new Error('Failed')
       const data = await res.json()
       setComments(Array.isArray(data) ? data : [])
     } catch {
-      setError('无法加载留言，请稍后再试')
+      setLoadFailed(true)
       setComments([])
     } finally {
       setLoading(false)
@@ -55,14 +58,14 @@ export default function GuestbookComments({ className = '' }) {
       const res = await fetch(getGuestbookApiUrl(), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: name.trim(), message: message.trim() }),
+        body: JSON.stringify({ name: name.trim(), message: message.trim(), website }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || '提交失败')
       setMessage('')
       await loadComments()
     } catch (err) {
-      setError(err.message || '提交失败')
+      setError(err.message || t.contact.submitFailed)
     } finally {
       setSubmitting(false)
     }
@@ -71,6 +74,17 @@ export default function GuestbookComments({ className = '' }) {
   return (
     <div className={className}>
       <form onSubmit={handleSubmit} className="space-y-5">
+        {/* 蜜罐：正常访客看不见，机器人会填 */}
+        <input
+          type="text"
+          name="website"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          className="absolute left-[-9999px] h-0 w-0 opacity-0"
+        />
         <div className="group">
           <label htmlFor="guestbook-name" className={`mb-2 flex items-center gap-2 text-sm font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
             <FaUser className="text-sky-400/80" />{t.contact.nameLabel}
@@ -93,7 +107,7 @@ export default function GuestbookComments({ className = '' }) {
             <div className="pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-r from-sky-500/5 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
           </div>
           <div className={`mt-2 flex justify-between text-xs ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}>
-            <span>{t.lang === 'zh' ? '支持换行' : 'Line breaks supported'}</span>
+            <span>{lang === 'en' ? 'Line breaks supported' : '支持换行'}</span>
             <span>{message.length}/2000</span>
           </div>
         </div>
@@ -125,6 +139,18 @@ export default function GuestbookComments({ className = '' }) {
             <FaSpinner className="mb-3 text-2xl text-sky-400 animate-spin" />
             <p className={`text-sm ${mutedText}`}>{t.contact.loading}</p>
           </div>
+        ) : loadFailed ? (
+          <div className={`flex flex-col items-center justify-center rounded-2xl border border-dashed py-12 text-center ${
+            theme === 'dark' ? 'border-white/10 bg-white/[0.02]' : 'border-gray-200 bg-gray-50'
+          }`}>
+            <FaComment className={`mb-3 text-3xl ${theme === 'dark' ? 'text-gray-600' : 'text-gray-300'}`} />
+            <p className={`text-sm ${mutedText}`}>{t.contact.loadFailedTitle}</p>
+            <p className={`mt-1 text-xs ${theme === 'dark' ? 'text-gray-600' : 'text-gray-400'}`}>{t.contact.loadFailedHint}</p>
+            <button type="button" onClick={loadComments}
+              className="mt-4 rounded-full border border-sky-500/30 px-4 py-1.5 text-xs text-sky-400 transition-colors hover:bg-sky-500/10">
+              {t.contact.retry}
+            </button>
+          </div>
         ) : comments.length === 0 ? (
           <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
             className={`flex flex-col items-center justify-center rounded-2xl border border-dashed py-12 ${
@@ -153,7 +179,7 @@ export default function GuestbookComments({ className = '' }) {
                         </div>
                         <div>
                           <span className={`block font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-800'}`}>{c.name}</span>
-                          <time className={`text-xs ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`} dateTime={c.createdAt}>{formatTime(c.createdAt)}</time>
+                          <time className={`text-xs ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`} dateTime={c.createdAt}>{formatTime(c.createdAt, lang)}</time>
                         </div>
                       </div>
                     </div>

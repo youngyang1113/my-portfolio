@@ -9,6 +9,8 @@
 
   body {
     @apply min-h-screen antialiased transition-colors duration-500;
+    font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'PingFang SC',
+      'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
     background: #09090b;
     color: #f4f4f5;
   }
@@ -158,4 +160,18 @@
 }
 .light .guestbook-panel__glow {
   background: linear-gradient(135deg, rgba(108, 99, 255, 0.04), rgba(255, 107, 107, 0.02));
+}
+
+/* ──────────────────────────────
+   尊重系统的「减少动态效果」设置
+   ────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { FiDownload, FiEye } from 'react-icons/fi'
+import { FiEye } from 'react-icons/fi'
 import { FaTimes } from 'react-icons/fa'
 import { easeOut, resumeHref } from './data'
 import { useI18n } from '../../i18n/I18nContext'
@@ -85,18 +85,6 @@ export default function AboutHero() {
               <FiEye className="text-base" aria-hidden />
               {t.about.resume}
             </button>
-            <a
-              href={resumeHref}
-              download
-              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium backdrop-blur-sm transition-colors ${
-                theme === 'dark'
-                  ? 'border-white/[0.08] bg-white/[0.03] text-zinc-400 hover:border-white/20 hover:text-white'
-                  : 'border-gray-200 bg-white/80 text-gray-600 hover:border-gray-300 hover:text-gray-900 shadow-sm'
-              }`}
-            >
-              <FiDownload className="text-base" aria-hidden />
-              PDF
-            </a>
           </div>
         </motion.div>
 

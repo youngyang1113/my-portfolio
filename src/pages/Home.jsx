@@ -1,8 +1,9 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { TypeAnimation } from 'react-type-animation'
-import { FaGithub, FaArrowRight, FaCode, FaWeixin } from 'react-icons/fa'
+import { FaGithub, FaArrowRight, FaWeixin, FaTimes } from 'react-icons/fa'
+import { SiReact, SiJavascript, SiHtml5, SiPython, SiTailwindcss, SiVite, SiGit, SiGithub } from 'react-icons/si'
 import ScrollReveal from '../components/ScrollReveal'
 import { useI18n } from '../i18n/I18nContext'
 import { useTheme } from '../context/ThemeContext'
@@ -26,11 +27,18 @@ const heroItem = {
 const Home = () => {
   const { t } = useI18n()
   const { theme } = useTheme()
+  const MotionLink = motion.create(Link)
+  const [showWechat, setShowWechat] = useState(false)
 
   const skills = [
-    'React', 'Vue.js', 'Node.js', 'Python', 
-    'TypeScript', 'Docker', 'AWS', 'MongoDB',
-    'GraphQL', 'Next.js', 'Tailwind CSS', 'Git'
+    { name: 'Python', icon: SiPython },
+    { name: 'React', icon: SiReact },
+    { name: 'JavaScript', icon: SiJavascript },
+    { name: 'HTML5', icon: SiHtml5 },
+    { name: 'Tailwind CSS', icon: SiTailwindcss },
+    { name: 'Vite', icon: SiVite },
+    { name: 'Git', icon: SiGit },
+    { name: 'GitHub', icon: SiGithub },
   ]
 
   const cardBg = theme === 'dark' ? 'bg-white/5 border-white/10' : 'bg-white border-gray-200 shadow-sm'
@@ -57,7 +65,7 @@ const Home = () => {
               <div className={`absolute inset-[-8px] rounded-full bg-gradient-to-r from-primary via-secondary to-primary animate-spin-slow opacity-60`} />
               <div className="relative w-full h-full rounded-full bg-gradient-to-br from-primary to-secondary p-[3px]">
                 <div className={`w-full h-full rounded-full flex items-center justify-center ${theme === 'dark' ? 'bg-dark' : 'bg-white'}`}>
-                  <img src="/personalpic.jpg" alt={t.about.name} className="w-full h-full rounded-full object-cover" />
+                  <img src={`${import.meta.env.BASE_URL}personalpic.jpg`} alt={t.about.name} width="144" height="144" className="w-full h-full rounded-full object-cover" />
                 </div>
               </div>
               <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-24 h-6 bg-primary/30 rounded-full blur-xl" />
@@ -83,21 +91,25 @@ const Home = () => {
           </motion.p>
 
           <motion.div className="flex items-center justify-center space-x-4 mb-12" variants={heroItem}>
-            <Link
+            <MotionLink
               to="/projects"
-              className="group px-8 py-3 bg-gradient-to-r from-primary to-secondary rounded-full font-semibold hover:shadow-lg hover:shadow-primary/25 transition-all duration-300 flex items-center space-x-2 text-white"
+              className="group px-8 py-3 bg-gradient-to-r from-primary to-secondary rounded-full font-semibold hover:shadow-xl hover:shadow-primary/30 hover:scale-105 transition-all duration-300 flex items-center space-x-2 text-white"
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.98 }}
             >
               <span>{t.home.viewProjects}</span>
-              <FaArrowRight className="group-hover:translate-x-1 transition-transform" />
-            </Link>
-            <Link
+              <FaArrowRight className="group-hover:translate-x-1.5 transition-transform duration-300" />
+            </MotionLink>
+            <MotionLink
               to="/contact"
-              className={`px-8 py-3 border rounded-full font-semibold hover:border-primary hover:text-primary transition-all duration-300 ${
-                theme === 'dark' ? 'border-gray-600' : 'border-gray-300'
+              className={`px-8 py-3 border-2 rounded-full font-semibold hover:border-primary hover:text-primary hover:shadow-lg hover:shadow-primary/10 transition-all duration-300 ${
+                theme === 'dark' ? 'border-gray-600 hover:bg-primary/5' : 'border-gray-300 hover:bg-primary/5'
               }`}
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.98 }}
             >
               {t.home.contactMe}
-            </Link>
+            </MotionLink>
           </motion.div>
 
           <motion.div className="flex items-center justify-center space-x-6" variants={heroItem}>
@@ -110,14 +122,49 @@ const Home = () => {
             >
               <FaGithub size={24} />
             </a>
-            <span
-              className={`${theme === 'dark' ? 'text-gray-400 hover:text-green-400' : 'text-gray-500 hover:text-green-600'} transition-colors transform hover:scale-110 cursor-default flex items-center space-x-1`}
-              title="WeChat: yb1113y"
+            <button
+              type="button"
+              onClick={() => setShowWechat(true)}
+              aria-label="微信二维码"
+              className={`${theme === 'dark' ? 'text-gray-400 hover:text-green-400' : 'text-gray-500 hover:text-green-600'} transition-colors transform hover:scale-110`}
             >
               <FaWeixin size={24} />
-              <span className="text-sm">yb1113y</span>
-            </span>
+            </button>
           </motion.div>
+
+          {/* 微信二维码弹窗 */}
+          <AnimatePresence>
+            {showWechat && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{ duration: 0.2 }}
+                className="absolute top-4 right-4 z-50"
+              >
+                <div className={`relative rounded-2xl border p-4 backdrop-blur-md shadow-xl ${
+                  theme === 'dark' ? 'border-white/10 bg-dark/95' : 'border-gray-200 bg-white'
+                }`}>
+                  <button
+                    type="button"
+                    onClick={() => setShowWechat(false)}
+                    className={`absolute -top-2 -right-2 rounded-full p-1.5 ${
+                      theme === 'dark' ? 'bg-white/10 text-gray-400 hover:text-white' : 'bg-gray-100 text-gray-500 hover:text-gray-700'
+                    }`}
+                    aria-label="关闭"
+                  >
+                    <FaTimes size={12} />
+                  </button>
+                  <p className={`text-xs mb-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>扫码添加微信</p>
+                  <img
+                    src={`${import.meta.env.BASE_URL}wechatcode.jpg`}
+                    alt="WeChat QR"
+                    className="w-32 h-32 rounded-lg object-contain"
+                  />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </motion.div>
 
         <motion.div
@@ -146,14 +193,15 @@ const Home = () => {
           
           <div className="grid md:grid-cols-2 gap-8 mb-12">
             <ScrollReveal>
-              <a href="https://github.com/youngyang1113/official-live-page" target="_blank" rel="noopener noreferrer">
+              <a href="https://youngyang1113.github.io/ChemistryLab/" target="_blank" rel="noopener noreferrer">
                 <motion.div
-                  className={`${cardBg} border rounded-xl overflow-hidden group cursor-pointer hover:border-primary/50 transition-all duration-300`}
-                  whileHover={{ scale: 1.02 }}
+                  className={`${cardBg} border rounded-xl overflow-hidden group cursor-pointer hover:border-primary/50 hover:shadow-xl hover:shadow-primary/15 transition-all duration-300`}
+                  whileHover={{ scale: 1.02, y: -4 }}
+                  whileTap={{ scale: 0.99 }}
                 >
                   <div className="screenshot-frame h-48 overflow-hidden relative">
                     <img 
-                      src="https://images.unsplash.com/photo-1557804506-669a67965ba0?w=800&h=600&fit=crop" 
+                      src="https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=800&h=600&fit=crop" 
                       alt={t.home.project1Title}
                       loading="lazy"
                       decoding="async"
@@ -167,7 +215,7 @@ const Home = () => {
                       {t.home.project1Desc}
                     </p>
                     <div className="flex flex-wrap gap-2">
-                      {['React', 'Vite', 'JavaScript'].map(tech => (
+                      {['HTML', 'CSS', 'JavaScript', 'AI'].map(tech => (
                         <span key={tech} className="px-3 py-1 bg-primary/20 rounded-full text-sm">
                           {tech}
                         </span>
@@ -178,14 +226,15 @@ const Home = () => {
               </a>
             </ScrollReveal>
             <ScrollReveal>
-              <a href="https://github.com/youngyang1113/easy-lab" target="_blank" rel="noopener noreferrer">
+              <a href="https://github.com/youngyang1113/tutor_platform" target="_blank" rel="noopener noreferrer">
                 <motion.div
-                  className={`${cardBg} border rounded-xl overflow-hidden group cursor-pointer hover:border-primary/50 transition-all duration-300`}
-                  whileHover={{ scale: 1.02 }}
+                  className={`${cardBg} border rounded-xl overflow-hidden group cursor-pointer hover:border-primary/50 hover:shadow-xl hover:shadow-primary/15 transition-all duration-300`}
+                  whileHover={{ scale: 1.02, y: -4 }}
+                  whileTap={{ scale: 0.99 }}
                 >
                   <div className="screenshot-frame h-48 overflow-hidden relative">
                     <img 
-                      src="https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=800&h=600&fit=crop" 
+                      src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&h=600&fit=crop" 
                       alt={t.home.project2Title}
                       loading="lazy"
                       decoding="async"
@@ -199,7 +248,7 @@ const Home = () => {
                       {t.home.project2Desc}
                     </p>
                     <div className="flex flex-wrap gap-2">
-                      {['HTML', 'CSS', 'JavaScript', 'AI'].map(tech => (
+                      {['React', 'Node.js', 'MongoDB'].map(tech => (
                         <span key={tech} className="px-3 py-1 bg-primary/20 rounded-full text-sm">
                           {tech}
                         </span>
@@ -233,17 +282,24 @@ const Home = () => {
           </ScrollReveal>
           
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {skills.map((skill) => (
-              <ScrollReveal key={skill}>
-                <motion.div
-                  className={`${cardBg} backdrop-blur-sm border rounded-lg p-6 text-center hover:border-primary/50 transition-all duration-300 cursor-default`}
-                  whileHover={{ scale: 1.05, rotate: [-1, 1, -1, 0] }}
-                >
-                  <FaCode className="mx-auto mb-3 text-primary" size={24} />
-                  <h3 className={`text-base font-semibold md:text-lg ${cardText}`}>{skill}</h3>
-                </motion.div>
-              </ScrollReveal>
-            ))}
+            {skills.map((skill, index) => {
+              const Icon = skill.icon
+              return (
+                <ScrollReveal key={skill.name}>
+                  <motion.div
+                    className={`${cardBg} backdrop-blur-sm border rounded-lg p-6 text-center hover:border-primary/50 hover:shadow-lg hover:shadow-primary/10 transition-all duration-300 cursor-default`}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.4, delay: index * 0.05 }}
+                    whileHover={{ scale: 1.05, y: -4, rotate: [-1, 1, -1, 0] }}
+                  >
+                    <Icon className="mx-auto mb-3 text-primary" size={24} />
+                    <h3 className={`text-base font-semibold md:text-lg ${cardText}`}>{skill.name}</h3>
+                  </motion.div>
+                </ScrollReveal>
+              )
+            })}
           </div>
         </div>
       </section>

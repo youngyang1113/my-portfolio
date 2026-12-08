@@ -1,134 +1,54 @@
-# 留言板部署说明（GitHub Pages + Giscus）
+# 留言板说明（Render API + GitHub 持久化）
 
-本站联系页（`/contact`）使用 [Giscus](https://giscus.app/zh-CN) 实现**公开留言、按时间排序、提交后自动刷新**，适合纯静态部署，无需自建后端。
+联系页（`/contact`）的留言板不是纯前端组件，走的是这条链路：
 
-> **说明**：Giscus 要求访客使用 **GitHub 账号** 登录后留言，名字显示为 GitHub 昵称。若需要「无需登录、仅填昵称」的匿名留言，请使用文末「自建后端示例」或 Supabase 等 BaaS。
-
----
-
-## 一、在 GitHub 仓库开启 Discussions
-
-1. 打开你的作品集仓库 → **Settings** → **General**
-2. 勾选 **Discussions** → Save
-
----
-
-## 二、在 giscus.app 生成配置
-
-1. 访问 https://giscus.app/zh-CN  
-2. **Repository**：选择 `youngyang1113/my-portfolio-main`（或你的仓库）  
-3. 按提示 **安装 giscus GitHub App** 并授权该仓库  
-4. **Discussion category**：建议 `Announcements` 或新建「Guestbook」分类  
-5. **Page ↔ Discussions mapping**：选 `pathname`（每个页面独立讨论串；联系页固定为 `/contact`）  
-6. **Discussion category** → **仅创建特定分类下的讨论**  
-7. **主题**：`dark`（与站点一致）  
-8. **语言**：`zh-CN`  
-9. 复制页面上的 **仓库 ID**、**分类 ID**，以及 `data-repo` 字符串
-
----
-
-## 三、配置本项目的 React 页面
-
-1. 复制根目录 `.env.example` 为 `.env`：
-
-   ```bash
-   cp .env.example .env
-   ```
-
-2. 填入 giscus.app 生成的值，例如：
-
-   ```env
-   VITE_GISCUS_REPO=youngyang1113/my-portfolio-main
-   VITE_GISCUS_REPO_ID=R_kgDOxxxx
-   VITE_GISCUS_CATEGORY=Announcements
-   VITE_GISCUS_CATEGORY_ID=DIC_kwDOxxxx
-   VITE_GISCUS_MAPPING=pathname
-   VITE_GISCUS_LANG=zh-CN
-   VITE_GISCUS_THEME=dark
-   VITE_GISCUS_INPUT_POSITION=top
-   ```
-
-3. 本地验证：
-
-   ```bash
-   npm install
-   npm run dev
-   ```
-
-   打开 http://localhost:3000/contact ，应能看到 Giscus 评论框与历史留言。
-
----
-
-## 四、GitHub Actions 部署（生产环境）
-
-Vite 在**构建时**把 `VITE_*` 写入静态文件，需在仓库配置 Secrets：
-
-1. 仓库 → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**  
-2. 添加与 `.env` 相同的变量名（至少）：
-   - `VITE_GISCUS_REPO`
-   - `VITE_GISCUS_REPO_ID`
-   - `VITE_GISCUS_CATEGORY`
-   - `VITE_GISCUS_CATEGORY_ID`
-
-3. 工作流 `.github/workflows/deploy-github-pages.yml` 已在 `build` 步骤注入这些环境变量；推送 `main` 后自动部署。
-
-4. 站点 → **Settings** → **Pages** → Source 选 **GitHub Actions**
-
-部署后访问：`https://<用户名>.github.io/<仓库名>/contact`
-
----
-
-## 五、纯 HTML 版本（不经过 React）
-
-文件：`public/guestbook.html`
-
-- 构建后会出现在 `dist/guestbook.html`  
-- 访问：`https://<用户名>.github.io/<仓库名>/guestbook.html`  
-- 按文件内注释替换 `REPLACE_*` 后可直接用于任意静态托管
-
----
-
-## 六、Utterances 备选方案
-
-若更习惯用 **GitHub Issues** 存评论：
-
-```html
-<script src="https://utteranc.es/client.js"
-  repo="OWNER/REPO"
-  issue-term="pathname"
-  theme="github-dark"
-  crossorigin="anonymous"
-  async>
-</script>
+```
+浏览器表单 → POST /api/comments → Render 上的 Express 服务
+          → GitHub Contents API（PAT）→ 追加 data/messages.json
 ```
 
-将脚本放在 `#giscus-root` 同级容器即可。详见 `public/guestbook.html` 底部注释。
+对应代码：
 
----
+- 前端：`src/components/GuestbookComments.jsx`、`src/config/guestbook.js`
+- 服务端：`examples/guestbook-server/`（`server.js`、`storage.js`、`github.js`）
 
-## 七、Render + GitHub 持久化留言（当前方案）
+## 一、结论先说
 
-流程：**用户提交 → Render API → GitHub Contents API → 追加 `data/messages.json`**
+- 服务不可用时**不再显示示例留言**，只显示「留言服务暂时连不上」和重试按钮，避免把假数据当成真实反馈。
+- Render 免费实例会休眠，冷启动 30–60 秒，第一次打开留言列表很可能超时，这是正常现象。
+- 接口有蜜罐字段和 IP 限流（10 分钟 5 条），仍建议不要把它当正式表单用；重要联系请走邮箱。
 
-配置与部署见 `examples/guestbook-server/README.md`。Render 需设置 `GITHUB_TOKEN`（PAT，**repo** 权限）及 `GITHUB_REPO` 等变量。
+## 二、环境变量
 
-访问 `https://my-portfolio-ns9n.onrender.com/api/health` 应返回 `"storage": "github"`。
+服务端（Render → Environment）：
 
----
+| 变量 | 说明 |
+|------|------|
+| `GITHUB_TOKEN` | 细粒度 PAT，仅授予目标仓库 Contents 读写 |
+| `GITHUB_REPO` | `youngyang1113/my-portfolio` |
+| `GITHUB_BRANCH` | 默认 `master` |
+| `GITHUB_MESSAGES_PATH` | 默认 `data/messages.json` |
+| `PORT` | Render 自动注入 |
 
-## 功能对照
+前端（GitHub Actions 构建变量）：`VITE_GUESTBOOK_API_URL`，默认值已在 `src/config/guestbook.js` 里指向 Render 服务。
 
-| 需求 | Giscus（推荐） |
-|------|----------------|
-| 静态站 / GitHub Pages | ✅ |
-| 公开显示留言 | ✅ |
-| 最新在上 | ✅（讨论默认排序） |
-| 提交后即时刷新 | ✅（无需手动 F5） |
-| 仅填昵称、免登录 | ❌（需 GitHub 登录） |
+## 三、部署步骤
 
----
+1. Render 新建 Web Service，根目录填 `examples/guestbook-server`
+2. Build Command：`npm install`；Start Command：`npm start`
+3. 填上面四个环境变量，部署后访问 `/api/health`，应返回 `{"ok":true,"storage":"github"}`
+4. 回到 GitHub 仓库，确认 Actions 的构建变量里 `VITE_GUESTBOOK_API_URL` 指向该服务
+5. 本地联调：`npm run dev` 会把 `/api/comments` 代理到 `http://localhost:3456`
 
-## 路由说明
+## 四、排查
 
-- 联系页留言板：`/contact`  
-- 旧路径 `/message` 会自动跳转到 `/contact`
+| 现象 | 原因 |
+|------|------|
+| 列表一直转圈后提示连不上 | Render 冷启动，或免费实例额度用尽 |
+| 提交返回 503 | PAT 失效或没有 Contents 权限 |
+| 提交返回 429 | 触发限流，等 10 分钟 |
+| 提交成功但列表没变 | 仓库写入后 CDN 缓存，等几秒或强刷 |
+
+## 五、备选方案
+
+`src/components/GiscusComments.jsx` 里保留了 Giscus 组件（GitHub Discussions，需登录），目前没有挂到页面上。想换成它，只需在 `Contact.jsx` 里替换组件并在仓库设置里开启 Discussions。

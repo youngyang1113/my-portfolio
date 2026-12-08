@@ -1,12 +1,12 @@
-import { useState, useEffect, lazy, Suspense } from 'react'
+import { lazy, Suspense } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import Navbar from './components/Navbar'
 import DynamicGradientBackground from './components/DynamicGradientBackground'
 import ParticleBackground from './components/ParticleBackground'
-import LoadingScreen from './components/LoadingScreen'
 import ScrollProgressBar from './components/ScrollProgressBar'
 import ErrorBoundary from './components/ErrorBoundary'
+import NotFound from './pages/NotFound'
 import { ThemeProvider } from './context/ThemeContext'
 import { I18nProvider } from './i18n/I18nContext'
 import './App.css'
@@ -23,87 +23,56 @@ const pageTransition = {
   transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] },
 }
 
+const routes = [
+  { path: '/', element: <Home /> },
+  { path: '/projects', element: <Projects /> },
+  { path: '/about', element: <About /> },
+  { path: '/contact', element: <Contact /> },
+]
+
+/* 路由分块加载时的占位：只撑高度，不再盖一层全屏 loading */
+function PageLoading() {
+  return <div className="min-h-[70vh]" aria-busy="true" aria-live="polite" />
+}
+
 export default function App() {
-  const [loading, setLoading] = useState(true)
   const location = useLocation()
-
-  useEffect(() => {
-    const handleLoad = () => setLoading(false)
-
-    if (document.readyState === 'complete') {
-      handleLoad()
-    } else {
-      window.addEventListener('load', handleLoad)
-      return () => window.removeEventListener('load', handleLoad)
-    }
-  }, [])
 
   return (
     <div className="app">
       <ErrorBoundary>
-      <ThemeProvider>
-      <I18nProvider>
-      <DynamicGradientBackground />
-      <ParticleBackground />
-      <AnimatePresence mode="wait">
-        {loading ? (
-          <LoadingScreen key="loading" />
-        ) : (
-          <motion.div
-            key="content"
-            className="app-inner"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.45 }}
-          >
+        <ThemeProvider>
+          <I18nProvider>
+            <DynamicGradientBackground />
+            <ParticleBackground />
             <ScrollProgressBar />
             <Navbar />
             <main className="main-content">
-              <AnimatePresence mode="wait">
-                <Suspense fallback={null}>
+              <Suspense fallback={<PageLoading />}>
+                <AnimatePresence mode="wait">
                   <Routes location={location} key={location.pathname}>
-                    <Route
-                      path="/"
-                      element={
-                        <motion.div {...pageTransition}>
-                          <Home />
-                        </motion.div>
-                      }
-                    />
-                    <Route
-                      path="/projects"
-                      element={
-                        <motion.div {...pageTransition}>
-                          <Projects />
-                        </motion.div>
-                      }
-                    />
-                    <Route
-                      path="/about"
-                      element={
-                        <motion.div {...pageTransition}>
-                          <About />
-                        </motion.div>
-                      }
-                    />
-                    <Route
-                      path="/contact"
-                      element={
-                        <motion.div {...pageTransition}>
-                          <Contact />
-                        </motion.div>
-                      }
-                    />
+                    {routes.map((route) => (
+                      <Route
+                        key={route.path}
+                        path={route.path}
+                        element={<motion.div {...pageTransition}>{route.element}</motion.div>}
+                      />
+                    ))}
                     <Route path="/message" element={<Navigate to="/contact" replace />} />
+                    <Route
+                      path="*"
+                      element={
+                        <motion.div {...pageTransition}>
+                          <NotFound />
+                        </motion.div>
+                      }
+                    />
                   </Routes>
-                </Suspense>
-              </AnimatePresence>
+                </AnimatePresence>
+              </Suspense>
             </main>
-          </motion.div>
-        )}
-      </AnimatePresence>
-      </I18nProvider>
-      </ThemeProvider>
+          </I18nProvider>
+        </ThemeProvider>
       </ErrorBoundary>
     </div>
   )

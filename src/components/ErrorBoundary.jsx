@@ -32,7 +32,7 @@ export default class ErrorBoundary extends React.Component {
                 刷新页面
               </button>
               <a
-                href="/"
+                href={import.meta.env.BASE_URL}
                 className="px-6 py-2.5 border border-gray-300 dark:border-gray-600 rounded-full font-semibold hover:border-primary hover:text-primary transition-all duration-300"
               >
                 返回首页

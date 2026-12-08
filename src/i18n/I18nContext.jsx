@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback } from 'react'
+import { createContext, useContext, useState, useCallback, useEffect } from 'react'
 import { locales, localeNames } from './locales'
 
 const I18nContext = createContext()
@@ -10,6 +10,11 @@ export function I18nProvider({ children }) {
     }
     return 'zh'
   })
+
+  // 让 <html lang> 跟随语言，屏幕阅读器与搜索引擎依赖这个属性
+  useEffect(() => {
+    document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN'
+  }, [lang])
 
   const toggleLang = useCallback(() => {
     setLang((l) => {

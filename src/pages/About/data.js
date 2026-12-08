@@ -2,8 +2,9 @@ import {
   FiLayout,
   FiGitBranch,
   FiDatabase,
-  FiCpu,
+  FiBookOpen,
   FiCode,
+  FiCpu,
   FiTrendingUp,
 } from 'react-icons/fi'
 
@@ -39,94 +40,95 @@ export const resumeHref = `${import.meta.env.BASE_URL}resume.pdf`.replace(/\/{2,
 
 /* ── Facts Cards ── */
 export const facts = [
-  { icon: '🎓', label: '计算机科学 · 本科在读', labelEn: 'CS · Undergraduate', detail: '陕西师范大学', detailEn: 'Shaanxi Normal University' },
-  { icon: '📍', label: '陕西·西安', labelEn: "Xi'an, Shaanxi", detail: '开放远程 / Onsite', detailEn: 'Open to Remote / Onsite' },
-  { icon: '🔧', label: '1年+ 前端实践', labelEn: '1yr+ Frontend Practice', detail: 'React 项目经验', detailEn: 'React project experience' },
-  { icon: '📄', label: '简历可下载', labelEn: 'Resume Available', detail: 'PDF / 在线预览', detailEn: 'PDF / Online Preview' },
+  { icon: '🎓', label: '2027 届 · 公费师范', labelEn: 'Class of 2027 · Public-funded', detail: '计算机科学与技术', detailEn: 'Computer Science' },
+  { icon: '📍', label: '西安 · 宁夏', labelEn: "Xi'an · Ningxia", detail: '可到岗 / 可远程', detailEn: 'Onsite / Remote' },
+  { icon: '🧑‍🏫', label: '教学实践 420 学时', labelEn: '420 hrs teaching practice', detail: '家教 + 教材编写', detailEn: 'Tutoring + textbook writing' },
+  { icon: '📄', label: '简历可下载', labelEn: 'Resume Available', detail: 'PDF / 在线预览', detailEn: 'PDF / Online preview' },
 ]
 
-/* ── Skill Categories ── */
+/* ── Skill Categories ──
+ * 不再用百分比自评，改成写清「在哪里用过」，招聘方更认这个。
+ */
 export const skillCategories = [
+  {
+    label: '教学与课程', labelEn: 'Teaching & Curriculum',
+    icon: FiBookOpen,
+    tags: ['教学设计', '课堂组织', '学情分析', '课件制作', 'Office', 'Photoshop'],
+    usage: '420 学时家教、4.3 万字教材编写与校对',
+    usageEn: '420 tutoring hours; 43k characters of textbook writing',
+  },
   {
     label: '前端与交互', labelEn: 'Frontend & Interaction',
     icon: FiLayout,
-    tags: ['React', 'HTML5', 'CSS3', 'Tailwind', 'JavaScript', 'Framer Motion', 'Vite'],
-    level: '进阶', levelEn: 'Advanced',
-    percent: 80,
-  },
-  {
-    label: '工程化与工具', labelEn: 'Engineering & Tools',
-    icon: FiGitBranch,
-    tags: ['Git', 'npm', 'Vite', 'ESLint', 'Prettier', 'GitHub Pages'],
-    level: '熟练', levelEn: 'Proficient',
-    percent: 65,
+    tags: ['React', 'JavaScript', 'Tailwind', 'Vite', 'Framer Motion'],
+    usage: '本作品集、直播活动页、化学实验台',
+    usageEn: 'This portfolio, a live-event page, the chemistry lab',
   },
   {
     label: '数据与脚本', labelEn: 'Data & Scripts',
     icon: FiDatabase,
-    tags: ['Python', '爬虫', '数据分析', 'Pandas'],
-    level: '基础+', levelEn: 'Intermediate',
-    percent: 50,
+    tags: ['Python', 'Pandas', '爬虫', '数据清洗', '可视化'],
+    usage: '大创项目采集与清洗 2.3 万条数据',
+    usageEn: '23k records collected and cleaned for a provincial project',
   },
   {
-    label: '正在学习', labelEn: 'Currently Learning',
-    icon: FiCpu,
-    tags: ['TypeScript', 'Node.js', '系统设计', '算法'],
-    level: '入门', levelEn: 'Beginner',
-    percent: 25,
-    isLearning: true,
+    label: '工程与协作', labelEn: 'Engineering & Collaboration',
+    icon: FiGitBranch,
+    tags: ['Git', 'GitHub Actions', 'GitHub Pages', 'Markdown'],
+    usage: '本站的自动构建与版本管理',
+    usageEn: 'CI deployment and version control for this site',
   },
 ]
 
-/* ── Growth Timeline ── */
+/* ── Practice Timeline ── */
 export const growthTimeline = [
   {
     period: '2023.09',
-    title: '进入大学', titleEn: 'Started University',
-    place: '陕西师范大学', placeEn: 'Shaanxi Normal University',
-    line: '计算机科学与技术专业，系统学习 C/C++、数据结构、计算机网络基础，开始接触 Web 开发。',
-    lineEn: 'CS major. Studied C/C++, data structures, networking fundamentals. First exposure to web development.',
+    title: '进入陕师大', titleEn: 'Started at SNNU',
+    place: '陕西师范大学 · 计算机科学与技术（公费师范）', placeEn: 'Shaanxi Normal University · CS (public-funded)',
+    line: '系统学 C/C++、数据结构、计算机网络，同时开始接触 Web 开发；确定往信息技术教师方向走。',
+    lineEn: 'Studied C/C++, data structures and networking while picking up web development. Settled on becoming an IT teacher.',
   },
   {
-    period: '2023.12',
-    title: '自学前端基础', titleEn: 'Self-taught Frontend Basics',
-    place: '自学', placeEn: 'Self-taught',
-    line: 'HTML + CSS + JavaScript 入门，做了第一个静态页面，感受到"代码变成页面"的乐趣。',
-    lineEn: 'HTML + CSS + JavaScript basics. Built first static page. Felt the joy of "code becoming a page".',
-  },
-  {
-    period: '2024.03',
-    title: '学习 React 生态', titleEn: 'Learning React Ecosystem',
-    place: '自学 + 项目', placeEn: 'Self-taught + Projects',
-    line: 'React + Vite + Tailwind CSS，完成第一个 SPA 项目，理解组件化和状态管理。',
-    lineEn: 'React + Vite + Tailwind CSS. First SPA project. Understood component architecture and state management.',
+    period: '2023.09 — 2026.04',
+    title: '家教 420 学时', titleEn: '420 Hours of Tutoring',
+    place: '15 名学生 · 多学科', placeEn: '15 students · multiple subjects',
+    line: '针对不同学生做个性化方案，累计 420 学时，多名学生单科成绩提升 15–30 分。备课、学情分析、家长沟通整套流程都自己走了一遍。',
+    lineEn: 'Personalised plans for 15 students, 420 hours in total; several improved by 15–30 points in one subject. Handled lesson prep, diagnostics and parent communication end to end.',
   },
   {
     period: '2024.06',
-    title: '个人作品集上线', titleEn: 'Portfolio Launched',
-    place: '独立开发', placeEn: 'Independent',
-    line: '搭建并部署到 GitHub Pages，把项目、技能、成长经历整理成可浏览的展示入口。',
-    lineEn: 'Built and deployed to GitHub Pages. Organized projects, skills, and growth into a browsable showcase.',
+    title: '省级大创立项', titleEn: 'Provincial Innovation Project',
+    place: '项目负责人', placeEn: 'Project lead',
+    line: '负责选题调研和方案落地，用爬虫采集并清洗 2.3 万条数据；兼任公众号负责人，累计原创 18 篇、总浏览量 1.2 万+。',
+    lineEn: 'Led research and delivery; collected and cleaned 23k records with a scraper. Also ran the project blog: 18 original posts, 12k+ views.',
   },
   {
-    period: '2024.09',
-    title: '数据相关实践', titleEn: 'Data-Related Practice',
-    place: '课程 + 自学', placeEn: 'Coursework + Self-taught',
-    line: 'Python 爬虫 + 数据可视化，尝试把后端数据展示在前端页面上。',
-    lineEn: 'Python scraping + data visualization. Bridging backend data with frontend presentation.',
+    period: '2024.07 — 2024.08',
+    title: '政府部门社会实践', titleEn: 'Government Internship',
+    place: '累计 120 小时', placeEn: '120 hours',
+    line: '整理归档各类公文、资料 300 余份，全程统筹协调基层工作会议 12 场。',
+    lineEn: 'Archived 300+ documents and coordinated 12 grassroots meetings.',
   },
   {
-    period: '2025至今',
-    title: '持续迭代与扩展', titleEn: 'Continuous Iteration',
-    place: '独立', placeEn: 'Independent',
-    line: '完善作品集（i18n、PWA、深浅模式），探索 TypeScript 和 Node.js，寻找实习机会。',
-    lineEn: 'Enhancing portfolio (i18n, PWA, dark mode). Exploring TypeScript & Node.js. Looking for internships.',
+    period: '2025.04 — 2026.02',
+    title: '参与编写教材', titleEn: 'Textbook Writing',
+    place: '跟随导师 · 中小学计算机学科', placeEn: 'With advisor · K-12 CS',
+    line: '独立撰写 2 个核心章节，累计 4.3 万字，反复完成内容校对、语句打磨和知识点核验。',
+    lineEn: 'Wrote two core chapters (43k characters), with repeated fact-checking and editing.',
+  },
+  {
+    period: '2026 — 至今',
+    title: '秋招与毕业设计', titleEn: 'Recruitment & Thesis',
+    place: '信息技术教师 · PBL 辅助系统', placeEn: 'IT teacher roles · PBL assistant',
+    line: '准备 2027 届教师招聘；毕业设计做基于大语言模型的高中信息技术 PBL 辅助系统。',
+    lineEn: 'Preparing for 2027 teacher recruitment; thesis on an LLM-based PBL assistant for high-school IT.',
   },
 ]
 
 /* ── Vision Items ── */
 export const visionItems = [
-  { icon: FiCode, text: '深化工程化与组件思维', textEn: 'Deepen engineering & component thinking' },
-  { icon: FiCpu, text: '补齐计算机系统基础', textEn: 'Strengthen CS systems foundations' },
+  { icon: FiBookOpen, text: '教学设计练到能独立上课', textEn: 'Plan and deliver a class independently' },
+  { icon: FiCode, text: '把毕设做成能用的系统', textEn: 'Ship the thesis project as a usable system' },
   { icon: FiTrendingUp, text: '用项目反推学习节奏', textEn: 'Let projects drive learning pace' },
 ]
